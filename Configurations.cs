@@ -12,17 +12,41 @@ namespace SysLog_Remote_Store_Application
     internal class Configurations
     {
         private string fileName = "config.json";
-        private string[] serverityName = ["Emergency", "Alert", "Critical", "Error", "Warning", "Notice", "Information", "Debug"];
+        private string[] severityName = ["Emergency", "Alert", "Critical", "Error", "Warning", "Notice", "Information", "Debug"];
         private int[] severityColour = [12, 12, 12, 6, 14, 9, 7]; // Range: 0 - 15
         private string ipAddress = "127.0.0.1";
         private int port = 514;
 
+        public string IPAddress
+        {
+            get { return ipAddress; }
+            set { ipAddress = value; }
+        }
+
+        public int Port
+        {
+            get { return port; }
+            set { port = value; }
+        }
+
+        public string[] ServerityName
+        {
+            get { return severityName; }
+            set { severityName = value; }
+        }
+
+        public int[] SeverityColour
+        {
+            get { return severityColour; }
+            set { severityColour = value; }
+        }
+
         public Configurations()
         {
         }
-        private Configurations(string fileName)
+        private Configurations(string fileNames)
         {
-            this.fileName = fileName;
+            this.fileName = fileNames;
         }
 
         public void ConsoleColours(int code, string consoleWrite)
@@ -73,10 +97,11 @@ namespace SysLog_Remote_Store_Application
             if (!File.Exists("config.json"))
             {
                 string fileName = "config.json";
-                JsonSerializerOptions options = new JsonSerializerOptions();
-                string jsonString = JsonSerializer.Serialize(fileName, options);
-                File.WriteAllText(fileName, jsonString);   
+                JsonSerializerOptions options = new JsonSerializerOptions() { WriteIndented = true };
+                string jsonString = JsonSerializer.Serialize(defaults, options);
+                File.WriteAllText(fileName, jsonString);
             }
+            
 
             while (true)
             {
