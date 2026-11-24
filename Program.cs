@@ -34,13 +34,15 @@ namespace SysLog_Remote_Store_Application
             bool programLoop = true;
             bool UDPActive = false;
             bool TCPActive = false;
+            int userChoice;
             
             List<string> UDPListener = new List<string>();
             List<string> TCPListener = new List<string>();
             IPAddress address;
 
             // Program
-            
+            Configurations config = new Configurations();
+
             // Loops the program infinitely 
             while (programLoop)
             {
@@ -63,7 +65,34 @@ namespace SysLog_Remote_Store_Application
                         $"\n8. Exit" +
                         $"\n==============================================" +
                         $"\nInput: ");
-                    programLoop = false;
+                    userChoice = Convert.ToInt16(Console.ReadLine());
+                    switch (userChoice)
+                    {
+                        case 1:
+                            UDPActive = !UDPActive;
+                            break;
+                        case 2:
+                            break;
+                        case 3:
+                            TCPActive = !TCPActive;
+                            break;
+                        case 4:
+                            break;
+                        case 5:
+                            break;
+                        case 6:
+                            break;
+                        case 7:
+                            Configurations.Configure();
+                            break;
+                        case 8:
+                            programLoop = false;
+                            break;
+                        default:
+                            Console.WriteLine("Range Error: Invalid Input");
+                            break;
+                    }
+                    Console.Clear();
                 }
                 catch (OverflowException ex)
                 {
