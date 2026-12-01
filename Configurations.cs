@@ -7,6 +7,7 @@ using System.Net.WebSockets;
 using System.Runtime.CompilerServices;
 using System.Text;
 using System.Text.Json;
+using System.Xml.Linq;
 using System.Xml.Schema;
 
 namespace SysLog_Remote_Store_Application
@@ -15,7 +16,7 @@ namespace SysLog_Remote_Store_Application
     {
         public string fileName = "config.json";
         public string[] severityName = ["Emergency", "Alert", "Critical", "Error", "Warning", "Notice", "Information", "Debug"];
-        public int[] severityColour = [12, 12, 12, 6, 14, 9, 7]; // Range: 0 - 15
+        public int[] severityColour = [12, 12, 12, 6, 14, 9, 10, 7]; // Range: 0 - 15
         public string ipAddress = "127.0.0.1";
         public int port = 514;
 
@@ -51,9 +52,37 @@ namespace SysLog_Remote_Store_Application
             this.fileName = fileNames;
         }
 
+        public static Configurations Current { get; private set; } = new ();
+
+        private static readonly JsonSerializerOptions Options = new()
+        {
+            WriteIndented = true,
+            PropertyNamingPolicy = JsonNamingPolicy.CamelCase
+        };
+        private const string FileName = "config.json";
+        public static void Load()
+        {
+            if (!File.Exists(FileName))
+            {
+                try
+                {
+                    Current = JsonSerializer.Deserialize<Configurations>(JsonSerializer.Serialize(new Configurations(), Options), Options) ?? new();
+                    return;
+                }
+                catch (JsonException) { }
+            }
+           Current  = new();
+           Save();
+        }
+
+        public static void Save()
+        {
+            File.WriteAllText(FileName, JsonSerializer.Serialize(Current, Options));
+        }
+
         public void ConsoleColours(int code, string consoleWrite)
         {
-            Console.ForegroundColor = (ConsoleColor)code;
+            Console.ForegroundColor = (ConsoleColor)Configurations.Current.SeverityColour[code];
             Console.Write(consoleWrite);
             Console.ResetColor();
         }
@@ -130,12 +159,12 @@ namespace SysLog_Remote_Store_Application
                     Console.Clear();
                     Console.Write($"Current Port: {tempPort}" +
                         $"\n\nSet New Port (-1 to exit): ");
-                    userInput = Convert.ToInt16(Console.ReadLine());
+                    userInput = Convert.ToInt32(Console.ReadLine());
                     if (userInput == -1)
                     {
                         return;
                     }
-                    if (userInput < 65536 && userInput >= 0)
+                    if (userInput < 65536 && userInput > 0)
                     {
                         defaults.Port = userInput;
                         Console.WriteLine("Port updated.");
@@ -217,7 +246,7 @@ namespace SysLog_Remote_Store_Application
 
             while (looping)
             {
-                for (int i = 0; i < 7; i++)
+                for (int i = 0; i < 8; i++)
                 {
                     try
                     {
@@ -232,7 +261,7 @@ namespace SysLog_Remote_Store_Application
                         userInput = Convert.ToInt16(Console.ReadLine());
                         if (userInput == -1)
                         {
-                            break;
+                            return;
                         }
                         else if (userInput == -2)
                         {

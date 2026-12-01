@@ -6,7 +6,7 @@ namespace SysLog_Remote_Store_Application
 {
     internal class UserDatagramProtocol : NetworkProtocols
     {
-        public UserDatagramProtocol(string networkIPAddress, int networkPort) : base(networkIPAddress, networkPort)
+        public static UserDatagramProtocol(string networkIPAddress, int networkPort)
         {
 
         }

@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Net;
 using System.Net.Sockets;
 using System.Text;
 
@@ -13,8 +14,9 @@ namespace SysLog_Remote_Store_Application
 
         protected NetworkProtocols(string networkIPAddress, int networkPort)
         {
-            this.networkIPAddress = networkIPAddress;
-            this.networkPort = networkPort;
+            Configurations defaults = new Configurations();
+            this.networkIPAddress = defaults.IpAddress;
+            this.networkPort = defaults.Port;
         }
 
         public abstract string NetworkListener(string networkIPAddress, int networkPort);

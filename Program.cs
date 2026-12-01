@@ -41,8 +41,7 @@ namespace SysLog_Remote_Store_Application
             IPAddress address;
 
             // Program
-            Configurations config = new Configurations();
-            Configurations.Configure(true);
+            Configurations.Load();
 
             // Loops the program infinitely 
             while (programLoop)
@@ -54,7 +53,7 @@ namespace SysLog_Remote_Store_Application
                     Console.Write($"==============================================" +
                         $"\n\tSYSLOG SERVER REMOTE STORE APP" +
                         $"\n==============================================" +
-                        $"\nCurrent Target: {null}" +
+                        $"\nCurrent Target: {Configurations.Current.IpAddress}:{Configurations.Current.Port}" +
                         $"\n----------------------------------------------" +
                         $"\n1. {ActiveListener(UDPActive)} UDP Listener" +
                         $"\n2. Display UDP Messages" +
@@ -67,6 +66,7 @@ namespace SysLog_Remote_Store_Application
                         $"\n==============================================" +
                         $"\nInput: ");
                     userChoice = Convert.ToInt16(Console.ReadLine());
+                    Console.Clear();
                     switch (userChoice)
                     {
                         case 1:
@@ -93,7 +93,6 @@ namespace SysLog_Remote_Store_Application
                             Console.WriteLine("Range Error: Invalid Input");
                             break;
                     }
-                    Console.Clear();
                 }
                 catch (OverflowException ex)
                 {
