@@ -1,12 +1,13 @@
 ﻿using System;
-using System.IO;
 using System.Collections.Generic;
-using System.Text;
-using System.Xml.Schema;
-using System.Runtime.CompilerServices;
-using System.Text.Json;
-using System.Net.WebSockets;
+using System.IO;
 using System.Net;
+using System.Net.Sockets;
+using System.Net.WebSockets;
+using System.Runtime.CompilerServices;
+using System.Text;
+using System.Text.Json;
+using System.Xml.Schema;
 
 namespace SysLog_Remote_Store_Application
 {    
@@ -18,7 +19,7 @@ namespace SysLog_Remote_Store_Application
         private string ipAddress = "127.0.0.1";
         private int port = 514;
 
-        public string IPAddress
+        public string IpAddress
         {
             get { return ipAddress; }
             set { ipAddress = value; }
@@ -57,9 +58,63 @@ namespace SysLog_Remote_Store_Application
             Console.ResetColor();
         }
 
+        private static bool IsStrictIp(string ipAddress)
+        {
+            if (string.IsNullOrWhiteSpace(ipAddress) || !IPAddress.TryParse(ipAddress, out var ip))
+                return false;
+
+            if (ip.AddressFamily == AddressFamily.InterNetwork)
+                return ip.ToString() == ipAddress;
+
+            return true;
+        }
+
         private static void IPAddressChanger()
         {
+            bool looping = true;
+            Configurations defaults = new Configurations();
+            string tempIP = defaults.IpAddress;
+            string userInput;
 
+            while (looping)
+            {
+                try
+                {
+                    Console.Clear();
+                    Console.Write($"Current IP Address: {tempIP}" +
+                        $"\n\nSet New IP Address (-1 to exit): ");
+                    userInput = Console.ReadLine();
+                    if (userInput == "-1")
+                    {
+                        return;
+                    }
+                    if (IsStrictIp(userInput))
+                    {
+                        defaults.IpAddress = userInput!;
+                        Console.WriteLine("IP address updated.");
+                    }
+                    else
+                    {
+                        Console.WriteLine("Error invalid input");
+                    }
+                }
+                catch (OverflowException ex)
+                {
+                    Console.WriteLine($"Overflow Error: {ex.Message}");
+                }
+                catch (FormatException ex)
+                {
+                    Console.WriteLine($"Format Error: {ex.Message}");
+                }
+                catch (NullReferenceException ex)
+                {
+                    Console.WriteLine($"Null Error: {ex.Message}");
+                }
+                catch (Exception ex)
+                {
+                    Console.WriteLine($"Error: {ex.Message}");
+                }
+            }
         }
 
         private static string ColourNameString(int colour)
@@ -204,6 +259,7 @@ namespace SysLog_Remote_Store_Application
                     switch (userChoice)
                     {
                         case 1:
+                            IPAddressChanger();
                             break;
                         case 2:
                             break;
