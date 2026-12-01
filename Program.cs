@@ -71,6 +71,7 @@ namespace SysLog_Remote_Store_Application
                     {
                         case 1:
                             UDPActive = !UDPActive;
+
                             break;
                         case 2:
                             break;
