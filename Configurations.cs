@@ -6,9 +6,10 @@ using System.Xml.Schema;
 using System.Runtime.CompilerServices;
 using System.Text.Json;
 using System.Net.WebSockets;
+using System.Net;
 
 namespace SysLog_Remote_Store_Application
-{
+{    
     internal class Configurations
     {
         private string fileName = "config.json";
@@ -52,39 +53,115 @@ namespace SysLog_Remote_Store_Application
         public void ConsoleColours(int code, string consoleWrite)
         {
             Console.ForegroundColor = (ConsoleColor)code;
-            Console.WriteLine();
+            Console.Write(consoleWrite);
+            Console.ResetColor();
+        }
+
+        private static void IPAddressChanger()
+        {
+
+        }
+
+        private static string ColourNameString(int colour)
+        {
+            switch (colour)
+            {
+                case 0:
+                    return "0 - Black";
+                case 1:
+                    return "1 - Dark Blue";
+                case 2:
+                    return "2 - Dark Green";
+                case 3:
+                    return "3 - Dark Cyan";
+                case 4:
+                    return "4 - Dark Red";
+                case 5:
+                    return "5 - Dark Magenta";
+                case 6:
+                    return "6 - Dark Yellow";
+                case 7:
+                    return "7 - Grey";
+                case 8:
+                    return "8 - Dark Grey";
+                case 9:
+                    return "9 - Blue";
+                case 10:
+                    return "10 - Green";
+                case 11:
+                    return "11 - Cyan";
+                case 12:
+                    return "12 - Red";
+                case 13:
+                    return "13 - Magenta";
+                case 14:
+                    return "14 - Yellow";
+                case 15:
+                    return "15 - White";
+                default:
+                    return "Error: Invalid Output";
+            }
         }
 
         private static void ErrorConsoleColours()
         {
             
             bool looping = true;
-            string[] severityName = ["Emergency", "Alert", "Critcal", "Error", "Warning", "Notice", "Information", "Debug"];
+            Configurations defaults = new Configurations();
+            string[] colourName = defaults.ServerityName;
+            int[] colourCode = defaults.SeverityColour;
+            int userInput;
+
 
             while (looping)
             {
-                try
+                for (int i = 0; i < 7; i++)
                 {
-                    for (int i = 0; i < 7; i++)
+                    try
                     {
-                                                
+                        Console.Clear();
+                        Console.Write($"Colour Codes: " +
+                            $"\n0 - Black, 1 - Dark Blue, 2 - Dark Green, 3 - Dark Cyan, 4 - Dark Red" +
+                            $"\n5 - Dark Magenta, 6 - Dark Yellow, 7 - Grey, 8 - Dark Grey, 9 - Blue" +
+                            $"\n10 - Green, 11 - Cyan, 12 - Red, 13 - Magenta, 14 - Yellow, 15 - White" +
+                            $"\n\nSeverity Name: {colourName[i]}" +
+                            $"\nSeverity Colour: {ColourNameString(colourCode[i])}" +
+                            $"\n\nSet New Colour (-1 to exit, -2 to skip to next): ");
+                        userInput = Convert.ToInt16(Console.ReadLine());
+                        if (userInput == -1)
+                        {
+                            break;
+                        }
+                        else if (userInput == -2)
+                        {
+                            continue;
+                        }
+                        else if (userInput < 16 && userInput >= 0) 
+                        {
+                            defaults.severityColour[i] = userInput;
+                        }
+                        else
+                        {
+                            Console.WriteLine("Error invalid input");
+                            i--;
+                        }
                     }
-                }
-                catch (OverflowException ex)
-                {
-                    Console.WriteLine($"Overflow Error: {ex.Message}");
-                }
-                catch (FormatException ex)
-                {
-                    Console.WriteLine($"Format Error: {ex.Message}");
-                }
-                catch (NullReferenceException ex)
-                {
-                    Console.WriteLine($"Null Error: {ex.Message}");
-                }
-                catch (Exception ex)
-                {
-                    Console.WriteLine($"Error: {ex.Message}");
+                    catch (OverflowException ex)
+                    {
+                        Console.WriteLine($"Overflow Error: {ex.Message}");
+                    }
+                    catch (FormatException ex)
+                    {
+                        Console.WriteLine($"Format Error: {ex.Message}");
+                    }
+                    catch (NullReferenceException ex)
+                    {
+                        Console.WriteLine($"Null Error: {ex.Message}");
+                    }
+                    catch (Exception ex)
+                    {
+                        Console.WriteLine($"Error: {ex.Message}");
+                    }
                 }
             }
         }
@@ -94,14 +171,15 @@ namespace SysLog_Remote_Store_Application
             Configurations defaults = new Configurations();
             int userChoice;
             
-            if (!File.Exists("config.json"))
+            /*if (!File.Exists("config.json"))
             {
                 string fileName = "config.json";
                 JsonSerializerOptions options = new JsonSerializerOptions() { WriteIndented = true };
                 string jsonString = JsonSerializer.Serialize(defaults, options);
                 File.WriteAllText(fileName, jsonString);
-            }
-            
+                return;
+            }*/
+            // Code moved to line 174  
 
             while (true)
             {
@@ -156,6 +234,27 @@ namespace SysLog_Remote_Store_Application
                     Console.WriteLine($"Error: {ex.Message}");
                 }
             }
+        }
+
+        public static void Configure(bool newInstance)
+        {
+            Configurations defaults = new Configurations();
+
+            if (!File.Exists(defaults.fileName))
+            {
+                string fileName = defaults.fileName;
+                JsonSerializerOptions options = new JsonSerializerOptions() { WriteIndented = true };
+                string jsonString = JsonSerializer.Serialize(defaults, options);
+                File.WriteAllText(fileName, jsonString);
+                return;
+            }
+            else
+            {
+                string fileName = defaults.fileName;
+                string jsonString = File.ReadAllText(fileName);
+                defaults = JsonSerializer.Deserialize<Configurations>(jsonString)!;
+            }
+            return;
         }
     }
 }

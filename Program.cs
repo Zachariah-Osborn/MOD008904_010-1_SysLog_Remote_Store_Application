@@ -42,6 +42,7 @@ namespace SysLog_Remote_Store_Application
 
             // Program
             Configurations config = new Configurations();
+            Configurations.Configure(true);
 
             // Loops the program infinitely 
             while (programLoop)
