@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Net;
 using System.Net.Sockets;
@@ -8,17 +9,27 @@ namespace SysLog_Remote_Store_Application
 {
     internal abstract class NetworkProtocols
     {
-        protected string networkIPAddress;
-
+        protected IPAddress networkIPAddress;
         protected int networkPort;
 
-        protected NetworkProtocols(string networkIPAddress, int networkPort)
+        public ConcurrentQueue<string> Messages { get; } = new();
+
+        protected NetworkProtocols(string protocolIPAddress, int protocolPort)
         {
-            Configurations defaults = new Configurations();
-            this.networkIPAddress = defaults.IpAddress;
-            this.networkPort = defaults.Port;
+            if (!IPAddress.TryParse(protocolIPAddress, out var parsed))
+            {
+                throw new ArgumentException("Invalid IP address format.", nameof(protocolIPAddress));
+            }
+            if  (protocolPort < 0 || protocolPort > 65535)
+            {
+                throw new ArgumentOutOfRangeException(nameof(protocolPort), "Port number must be between 0 and 65535.");
+            }
+
+            networkIPAddress = parsed;
+            networkPort = protocolPort;
         }
 
-        public abstract string NetworkListener(string networkIPAddress, int networkPort);
+        public abstract void StartListener();
+        public abstract Task StopListenerAsync();
     }
 }
