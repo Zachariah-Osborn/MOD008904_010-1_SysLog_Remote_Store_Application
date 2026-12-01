@@ -13,11 +13,11 @@ namespace SysLog_Remote_Store_Application
 {    
     internal class Configurations
     {
-        private string fileName = "config.json";
-        private string[] severityName = ["Emergency", "Alert", "Critical", "Error", "Warning", "Notice", "Information", "Debug"];
-        private int[] severityColour = [12, 12, 12, 6, 14, 9, 7]; // Range: 0 - 15
-        private string ipAddress = "127.0.0.1";
-        private int port = 514;
+        public string fileName = "config.json";
+        public string[] severityName = ["Emergency", "Alert", "Critical", "Error", "Warning", "Notice", "Information", "Debug"];
+        public int[] severityColour = [12, 12, 12, 6, 14, 9, 7]; // Range: 0 - 15
+        public string ipAddress = "127.0.0.1";
+        public int port = 514;
 
         public string IpAddress
         {
@@ -92,6 +92,53 @@ namespace SysLog_Remote_Store_Application
                     {
                         defaults.IpAddress = userInput!;
                         Console.WriteLine("IP address updated.");
+                    }
+                    else
+                    {
+                        Console.WriteLine("Error invalid input");
+                    }
+                }
+                catch (OverflowException ex)
+                {
+                    Console.WriteLine($"Overflow Error: {ex.Message}");
+                }
+                catch (FormatException ex)
+                {
+                    Console.WriteLine($"Format Error: {ex.Message}");
+                }
+                catch (NullReferenceException ex)
+                {
+                    Console.WriteLine($"Null Error: {ex.Message}");
+                }
+                catch (Exception ex)
+                {
+                    Console.WriteLine($"Error: {ex.Message}");
+                }
+            }
+        }
+
+        private static void PortChanger()
+        {
+            bool looping = true;
+            Configurations defaults = new Configurations();
+            int tempPort = defaults.Port;
+            int userInput;
+            while (looping)
+            {
+                try
+                {
+                    Console.Clear();
+                    Console.Write($"Current Port: {tempPort}" +
+                        $"\n\nSet New Port (-1 to exit): ");
+                    userInput = Convert.ToInt16(Console.ReadLine());
+                    if (userInput == -1)
+                    {
+                        return;
+                    }
+                    if (userInput < 65536 && userInput >= 0)
+                    {
+                        defaults.Port = userInput;
+                        Console.WriteLine("Port updated.");
                     }
                     else
                     {
@@ -262,6 +309,7 @@ namespace SysLog_Remote_Store_Application
                             IPAddressChanger();
                             break;
                         case 2:
+                            PortChanger();
                             break;
                         case 3:
                             ErrorConsoleColours();
