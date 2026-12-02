@@ -71,6 +71,61 @@ namespace SysLog_Remote_Store_Application
             Console.ReadKey();
         }
 
+        static int GetSeverity(string message)
+        {
+            int start = message.IndexOf('<');
+            int end = message.IndexOf('>');
+
+            if (start >= 0 && end > start + 1 && end - start <= 4 && int.TryParse(message.AsSpan(start + 1, end - start - 1), out int severity) && severity >= 0 && severity <= 191)
+            {
+                return severity % 8;
+            }
+            return -1;
+        }
+
+        static void DisplayMessageWithColor(string message)
+        {
+            int severity = GetSeverity(message);
+            if (severity < 0 || severity >= Configurations.Current.SeverityColour.Length)
+            {
+                Console.WriteLine(message);
+                return;
+            }
+
+            Console.ForegroundColor = (ConsoleColor)Configurations.Current.SeverityColour[severity];
+            Console.WriteLine(message);
+            Console.ResetColor();
+        }
+
+        static async Task DisplayLiveFeed(NetworkProtocols listener,string protocol)
+        {
+            if (listener == null)
+            {
+                Console.WriteLine($"No {protocol} listener is active." +
+                    $"\nPress any key to continue...");
+                Console.ReadKey();
+                return;
+            }
+
+            while (listener.Messages.TryDequeue(out _))
+            {
+            }
+            
+            Console.Clear();
+            Console.WriteLine($"Displaying live feed for {protocol} messages. Press any key to stop...");
+
+            while (!Console.KeyAvailable)
+            {
+                while (listener.Messages.TryDequeue(out string message)) 
+                {
+                    DisplayMessageWithColor(message);
+                }
+                await Task.Delay(50);
+            }
+
+            Console.ReadKey(true); // Ends the live feed display when a key is pressed
+        }
+
         static async Task Main(string[] args)
         {
             // MOD008904 010-1 SysLog Project Assignment
@@ -128,8 +183,10 @@ namespace SysLog_Remote_Store_Application
                             ShowLog("TCP");
                             break;
                         case 5:
+                            await DisplayLiveFeed(udpActive, "UDP");
                             break;
                         case 6:
+                            await DisplayLiveFeed(tcpActive, "TCP");
                             break;
                         case 7:
                             Configurations.Configure();

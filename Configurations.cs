@@ -66,7 +66,7 @@ namespace SysLog_Remote_Store_Application
             {
                 try
                 {
-                    Current = JsonSerializer.Deserialize<Configurations>(JsonSerializer.Serialize(new Configurations(), Options), Options) ?? new();
+                    Current = JsonSerializer.Deserialize<Configurations>(File.ReadAllText(FileName), Options) ?? new();
                     return;
                 }
                 catch (JsonException) { }
@@ -101,8 +101,7 @@ namespace SysLog_Remote_Store_Application
         private static void IPAddressChanger()
         {
             bool looping = true;
-            Configurations defaults = new Configurations();
-            string tempIP = defaults.IpAddress;
+            Configurations defaults = Configurations.Current;
             string userInput;
 
             while (looping)
@@ -110,7 +109,7 @@ namespace SysLog_Remote_Store_Application
                 try
                 {
                     Console.Clear();
-                    Console.Write($"Current IP Address: {tempIP}" +
+                    Console.Write($"Current IP Address: {defaults.IpAddress}" +
                         $"\n\nSet New IP Address (-1 to exit): ");
                     userInput = Console.ReadLine();
                     if (userInput == "-1")
@@ -120,6 +119,7 @@ namespace SysLog_Remote_Store_Application
                     if (IsStrictIp(userInput))
                     {
                         defaults.IpAddress = userInput!;
+                        Configurations.Save();
                         Console.WriteLine("IP address updated.");
                     }
                     else
@@ -149,15 +149,14 @@ namespace SysLog_Remote_Store_Application
         private static void PortChanger()
         {
             bool looping = true;
-            Configurations defaults = new Configurations();
-            int tempPort = defaults.Port;
+            Configurations defaults = Configurations.Current;
             int userInput;
             while (looping)
             {
                 try
                 {
                     Console.Clear();
-                    Console.Write($"Current Port: {tempPort}" +
+                    Console.Write($"Current Port: {defaults.Port}" +
                         $"\n\nSet New Port (-1 to exit): ");
                     userInput = Convert.ToInt32(Console.ReadLine());
                     if (userInput == -1)
@@ -167,6 +166,7 @@ namespace SysLog_Remote_Store_Application
                     if (userInput < 65536 && userInput > 0)
                     {
                         defaults.Port = userInput;
+                        Configurations.Save();
                         Console.WriteLine("Port updated.");
                     }
                     else
@@ -238,7 +238,7 @@ namespace SysLog_Remote_Store_Application
         {
             
             bool looping = true;
-            Configurations defaults = new Configurations();
+            Configurations defaults = Configurations.Current;
             string[] colourName = defaults.ServerityName;
             int[] colourCode = defaults.SeverityColour;
             int userInput;
@@ -270,6 +270,7 @@ namespace SysLog_Remote_Store_Application
                         else if (userInput < 16 && userInput >= 0) 
                         {
                             defaults.severityColour[i] = userInput;
+                            Configurations.Save();
                         }
                         else
                         {
@@ -299,7 +300,7 @@ namespace SysLog_Remote_Store_Application
         
         public static void Configure()
         {
-            Configurations defaults = new Configurations();
+            Configurations defaults = Configurations.Current;
             int userChoice;
             
             /*if (!File.Exists("config.json"))
@@ -322,7 +323,7 @@ namespace SysLog_Remote_Store_Application
                     Console.Write($"==============================================" +
                                 $"\n\tSYSLOG SERVER REMOTE STORE CONFIG" +
                                 $"\n==============================================" +
-                                $"\nCurrent Target: {null}" +
+                                $"\nCurrent Target: {Configurations.Current.IpAddress}:{Configurations.Current.Port}" +
                                 $"\n----------------------------------------------" +
                                 $"\n1. IP Address" +
                                 $"\n2. Port" +

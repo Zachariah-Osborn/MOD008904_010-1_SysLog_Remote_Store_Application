@@ -38,7 +38,7 @@ namespace SysLog_Remote_Store_Application
                 {
                     UdpReceiveResult result = await udpClient.ReceiveAsync(cancellationToken);
                     string message = Encoding.UTF8.GetString(result.Buffer).TrimEnd();
-                    Record($"{DateTime.Now:yyyy:MM:dd HH:mm:ss}: [UDP] {result.RemoteEndPoint}: {message}");
+                    Record($"{DateTime.Now:yyyy-MM-dd HH:mm:ss}: [UDP] {result.RemoteEndPoint}: {message}");
                 }
                 catch (OperationCanceledException)
                 {
