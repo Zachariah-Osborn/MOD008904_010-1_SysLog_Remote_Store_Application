@@ -19,6 +19,39 @@ namespace SysLog_Remote_Store_Application
                 return "Start";
             }
         }
+        
+        static UserDatagramProtocol udpActive;
+        static TransmissionControlProtocol tcpActive;
+
+        static async Task ToggleUdpListener()
+        {
+            if (udpActive == null)
+            {
+                var udpListener = new UserDatagramProtocol(Configurations.Current.IpAddress, Configurations.Current.Port);
+                udpListener.StartListener();
+                udpActive = udpListener;
+            }
+            else
+            {
+                await udpActive.StopListenerAsync();
+                udpActive = null;
+            }
+        }
+
+        static async Task ToggleTcpListener()
+        {
+            if (tcpActive == null)
+            {
+                var tcpListener = new TransmissionControlProtocol(Configurations.Current.IpAddress, Configurations.Current.Port);
+                tcpListener.StartListener();
+                tcpActive = tcpListener;
+            }
+            else
+            {
+                await tcpActive.StopListenerAsync();
+                tcpActive = null;
+            }
+        }
 
         static void TextColour(int colourSelector)
         {
@@ -71,12 +104,14 @@ namespace SysLog_Remote_Store_Application
                     {
                         case 1:
                             UDPActive = !UDPActive;
-
+                            await ToggleUdpListener();
                             break;
                         case 2:
+                            
                             break;
                         case 3:
                             TCPActive = !TCPActive;
+                            await ToggleTcpListener();
                             break;
                         case 4:
                             break;
@@ -88,6 +123,14 @@ namespace SysLog_Remote_Store_Application
                             Configurations.Configure();
                             break;
                         case 8:
+                            if (udpActive != null)
+                            {
+                                await udpActive.StopListenerAsync();
+                            }
+                            if (tcpActive != null)
+                            {
+                                await tcpActive.StopListenerAsync();
+                            }
                             programLoop = false;
                             break;
                         default:
