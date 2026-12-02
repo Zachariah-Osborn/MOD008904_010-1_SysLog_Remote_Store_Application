@@ -15,6 +15,26 @@ namespace SysLog_Remote_Store_Application
 
         public ConcurrentQueue<string> Messages { get; } = new();
 
+        private static readonly string logFilePath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "SysLogMessages.txt");
+        private static readonly object fileLock = new object();
+
+        protected void Record(string message)
+        {
+            Messages.Enqueue(message);
+
+            try
+            {
+                lock (fileLock)
+                {
+                    File.AppendAllText(logFilePath, message + Environment.NewLine);
+                }
+            }
+            catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException || ex is System.Security.SecurityException)
+            {
+                Messages.Enqueue($"{DateTime.Now:yyyy-MM-dd HH:mm:ss}: Error writing to log file: {ex.Message}");
+            }
+        }
+
         protected NetworkProtocols(string protocolIPAddress, int protocolPort)
         {
             if (!IPAddress.TryParse(protocolIPAddress, out var parsed))

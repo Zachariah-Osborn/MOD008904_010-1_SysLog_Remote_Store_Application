@@ -1,6 +1,8 @@
 ﻿using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
+using System.IO;
+using System.Net;
 using System.Net.Sockets;
 using System.Text;
 
@@ -90,37 +92,47 @@ namespace SysLog_Remote_Store_Application
 
         private async Task HandleClientAsync(System.Net.Sockets.TcpClient client, CancellationToken cancellationToken)
         {
-            using (client)
+            string message = $"Handling TCP client from {client.Client.RemoteEndPoint}";
+
+            try
             {
-                var stream = client.GetStream();
-                var buffer = new byte[1024];
-                while (!cancellationToken.IsCancellationRequested)
+                using var reader = new System.IO.StreamReader(client.GetStream(), Encoding.UTF8);
+
+                string line;
+                while (!cancellationToken.IsCancellationRequested && (line = await reader.ReadLineAsync()) != null)
                 {
-                    try
+                    if (line.Length == 0)
                     {
-                        int bytesRead = await stream.ReadAsync(buffer, 0, buffer.Length, cancellationToken);
-                        if (bytesRead == 0)
-                        {
-                            break; // Client disconnected
-                        }
-                        string message = Encoding.UTF8.GetString(buffer, 0, bytesRead);
-                        Messages.Enqueue($"{DateTime.Now:yyyy:MM:dd HH:mm:ss}: {client.Client.RemoteEndPoint}: {message}");
+                        continue; // Skip empty lines
                     }
-                    catch (OperationCanceledException)
-                    {
-                        break; // Exit the loop if cancellation is requested
-                    }
-                    catch (ObjectDisposedException)
-                    {
-                        // Stream has been closed, exit the loop
-                        break;
-                    }
-                    catch (Exception ex)
-                    {
-                        Console.WriteLine($"Error reading from TCP client: {ex.Message}");
-                    }
-                }
+                    Record($"{DateTime.Now:yyyy-MM-dd HH:mm:ss}: {client.Client.RemoteEndPoint}: {line}");
+                }                        
             }
+            catch (OperationCanceledException)
+            {
+            }
+            catch (ObjectDisposedException)
+            {
+                // Stream has been closed
+            }
+            catch (IOException)
+            {
+                // Client disconnected
+            }
+            catch (SocketException ex) when (ex.SocketErrorCode == SocketError.ConnectionReset)
+            {
+                // Client disconnected
+            }
+            catch (Exception ex)
+            {
+                Messages.Enqueue($"{DateTime.Now:yyyy-MM-dd HH:mm:ss}: Error handling TCP client {client.Client.RemoteEndPoint}: {ex.Message}");
+            }
+            finally
+            {
+                clients.TryRemove(client, out _);
+                client.Dispose();
+            }
+            
         }
     }
 }
