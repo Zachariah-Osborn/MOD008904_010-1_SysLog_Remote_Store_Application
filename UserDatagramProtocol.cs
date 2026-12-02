@@ -12,11 +12,11 @@ namespace SysLog_Remote_Store_Application
         private CancellationTokenSource cancellationTokenSource;
         private Task listeningTask;
 
-        public  UserDatagramProtocol(string protocolIPAddress, int protocolPort) : base(protocolIPAddress, protocolPort)
+        public UserDatagramProtocol(string protocolIPAddress, int protocolPort) : base(protocolIPAddress, protocolPort)
         {
         }
 
-        
+
 
         public override void StartListener()
         {
@@ -58,7 +58,7 @@ namespace SysLog_Remote_Store_Application
                     Console.WriteLine($"Error receiving UDP message: {ex.Message}");
                 }
             }
-            
+
         }
 
         public override async Task StopListenerAsync()
