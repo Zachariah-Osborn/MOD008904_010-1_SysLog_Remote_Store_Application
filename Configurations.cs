@@ -47,11 +47,7 @@ namespace SysLog_Remote_Store_Application
         public Configurations()
         {
         }
-        private Configurations(string fileNames)
-        {
-            this.fileName = fileNames;
-        }
-
+        
         public static Configurations Current { get; private set; } = new ();
 
         private static readonly JsonSerializerOptions Options = new()
@@ -78,13 +74,6 @@ namespace SysLog_Remote_Store_Application
         public static void Save()
         {
             File.WriteAllText(FileName, JsonSerializer.Serialize(Current, Options));
-        }
-
-        public void ConsoleColours(int code, string consoleWrite)
-        {
-            Console.ForegroundColor = (ConsoleColor)Configurations.Current.SeverityColour[code];
-            Console.Write(consoleWrite);
-            Console.ResetColor();
         }
 
         private static bool IsStrictIp(string ipAddress)
