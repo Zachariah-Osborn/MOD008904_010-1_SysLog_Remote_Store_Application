@@ -36,19 +36,22 @@ namespace SysLog_Remote_Store_Application
             listeningTask = Task.Run(() => AcceptConnectionsAsync(listener, cancellationTokenSource.Token));
         }
 
-        public override Task StopListenerAsync()
+        public override async Task StopListenerAsync()
         {
-            if (cancellationTokenSource != null)
-            {
-                cancellationTokenSource.Cancel();
-            }
+            cancellationTokenSource.Cancel(); 
+            listener.Stop();
 
             if (listeningTask != null)
             {
-                return listeningTask;
+                await listeningTask;
             }
 
-            throw new InvalidOperationException("Listener is not running.");
+            await Task.WhenAll(clients.Values.ToArray());
+
+            cancellationTokenSource.Dispose();
+            listener = null;
+            listeningTask = null;
+            cancellationTokenSource = null;
         }
 
         private async Task AcceptConnectionsAsync(System.Net.Sockets.TcpListener tcpListener, CancellationToken cancellationToken)
@@ -57,16 +60,8 @@ namespace SysLog_Remote_Store_Application
             {
                 try
                 {
-                    var client = await tcpListener.AcceptTcpClientAsync(cancellationToken);
-                    string message = $"New TCP connection from {client.Client.RemoteEndPoint}";
-
-                    Task handler = Task.Run(() => HandleClientAsync(client, cancellationToken));
-                    clients[client] = handler;
-
-                    if (handler.IsCompleted)
-                    {
-                        clients.TryRemove(client, out _);
-                    }
+                    TcpClient client = await tcpListener.AcceptTcpClientAsync(cancellationToken);
+                    clients[client] = Task.Run(() => HandleClientAsync(client, cancellationToken));
                 }
                 catch (OperationCanceledException)
                 {
@@ -93,19 +88,20 @@ namespace SysLog_Remote_Store_Application
         private async Task HandleClientAsync(System.Net.Sockets.TcpClient client, CancellationToken cancellationToken)
         {
             string message = $"Handling TCP client from {client.Client.RemoteEndPoint}";
+            string remote = client.Client.RemoteEndPoint.ToString() ?? "Unknown";
 
             try
             {
                 using var reader = new System.IO.StreamReader(client.GetStream(), Encoding.UTF8);
 
                 string line;
-                while (!cancellationToken.IsCancellationRequested && (line = await reader.ReadLineAsync()) != null)
+                while (!cancellationToken.IsCancellationRequested && (line = await reader.ReadLineAsync(cancellationToken)) != null)
                 {
                     if (line.Length == 0)
                     {
                         continue; // Skip empty lines
                     }
-                    Record($"{DateTime.Now:yyyy-MM-dd HH:mm:ss}: {client.Client.RemoteEndPoint}: {line}");
+                    Record($"{DateTime.Now:yyyy-MM-dd HH:mm:ss}: {remote}: {line}");
                 }                        
             }
             catch (OperationCanceledException)
