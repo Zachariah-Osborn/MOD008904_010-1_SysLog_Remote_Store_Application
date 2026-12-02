@@ -25,7 +25,7 @@ namespace SysLog_Remote_Store_Application
 
         }
 
-        static void Main(string[] args)
+        static async Task Main(string[] args)
         {
             // MOD008904 010-1 SysLog Project Assignment
             // Zachariah Osborn

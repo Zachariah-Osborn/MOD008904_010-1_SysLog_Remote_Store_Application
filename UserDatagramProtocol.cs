@@ -37,8 +37,8 @@ namespace SysLog_Remote_Store_Application
                 try
                 {
                     UdpReceiveResult result = await udpClient.ReceiveAsync(cancellationToken);
-                    string message = Encoding.UTF8.GetString(result.Buffer);
-                    Messages.Enqueue($"{DateTime.Now:yyyy:MM:dd HH:mm:ss}: {result.RemoteEndPoint}: {message}");
+                    string message = Encoding.UTF8.GetString(result.Buffer).TrimEnd();
+                    Record($"{DateTime.Now:yyyy:MM:dd HH:mm:ss}: {result.RemoteEndPoint}: {message}");
                 }
                 catch (OperationCanceledException)
                 {
@@ -55,7 +55,7 @@ namespace SysLog_Remote_Store_Application
                 }
                 catch (Exception ex)
                 {
-                    Console.WriteLine($"Error receiving UDP message: {ex.Message}");
+                    Messages.Enqueue($"Error receiving UDP message: {ex.Message}");
                 }
             }
 

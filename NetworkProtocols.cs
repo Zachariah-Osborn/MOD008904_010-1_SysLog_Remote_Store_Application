@@ -41,9 +41,9 @@ namespace SysLog_Remote_Store_Application
             {
                 throw new ArgumentException("Invalid IP address format.", nameof(protocolIPAddress));
             }
-            if  (protocolPort < 0 || protocolPort > 65535)
+            if  (protocolPort < 1 || protocolPort > 65535)
             {
-                throw new ArgumentOutOfRangeException(nameof(protocolPort), "Port number must be between 0 and 65535.");
+                throw new ArgumentOutOfRangeException(nameof(protocolPort), "Port number must be between 1 and 65535.");
             }
 
             networkIPAddress = parsed;

@@ -62,7 +62,7 @@ namespace SysLog_Remote_Store_Application
         private const string FileName = "config.json";
         public static void Load()
         {
-            if (!File.Exists(FileName))
+            if (File.Exists(FileName))
             {
                 try
                 {
