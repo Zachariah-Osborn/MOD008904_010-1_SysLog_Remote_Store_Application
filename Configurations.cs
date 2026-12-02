@@ -337,12 +337,15 @@ namespace SysLog_Remote_Store_Application
                     {
                         case 1:
                             IPAddressChanger();
+                            Console.Clear();
                             break;
                         case 2:
                             PortChanger();
+                            Console.Clear();
                             break;
                         case 3:
                             ErrorConsoleColours();
+                            Console.Clear();
                             break;
                         case 4:
                             return;

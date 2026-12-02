@@ -175,21 +175,26 @@ namespace SysLog_Remote_Store_Application
                             break;
                         case 2:
                             ShowLog("UDP");
+                            Console.Clear();
                             break;
                         case 3:
                             await ToggleTcpListener();
                             break;
                         case 4:
                             ShowLog("TCP");
+                            Console.Clear();
                             break;
                         case 5:
                             await DisplayLiveFeed(udpActive, "UDP");
+                            Console.Clear();
                             break;
                         case 6:
                             await DisplayLiveFeed(tcpActive, "TCP");
+                            Console.Clear();
                             break;
                         case 7:
                             Configurations.Configure();
+                            Console.Clear();
                             break;
                         case 8:
                             if (udpActive != null)
