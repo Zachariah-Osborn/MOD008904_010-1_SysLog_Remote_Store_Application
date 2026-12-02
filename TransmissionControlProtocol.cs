@@ -101,7 +101,7 @@ namespace SysLog_Remote_Store_Application
                     {
                         continue; // Skip empty lines
                     }
-                    Record($"{DateTime.Now:yyyy-MM-dd HH:mm:ss}: {remote}: {line}");
+                    Record($"{DateTime.Now:yyyy-MM-dd HH:mm:ss}: [TCP] {remote}: {line}");
                 }                        
             }
             catch (OperationCanceledException)

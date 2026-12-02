@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.Net;
 using System.Net.Sockets;
 using System.Text;
+using System.Linq;
 
 namespace SysLog_Remote_Store_Application
 {
@@ -32,6 +33,18 @@ namespace SysLog_Remote_Store_Application
             catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException || ex is System.Security.SecurityException)
             {
                 Messages.Enqueue($"{DateTime.Now:yyyy-MM-dd HH:mm:ss}: Error writing to log file: {ex.Message}");
+            }
+        }
+
+        public static string[] ReadLogFile(string protocol)
+        {
+            lock (fileLock)
+            {
+                if (!File.Exists(logFilePath))
+                {
+                    return Array.Empty<string>();
+                }
+                return File.ReadAllLines(logFilePath).Where(l => l.Contains($"[{protocol}]")).ToArray();
             }
         }
 

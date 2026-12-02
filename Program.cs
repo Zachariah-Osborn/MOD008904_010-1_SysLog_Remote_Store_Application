@@ -53,9 +53,22 @@ namespace SysLog_Remote_Store_Application
             }
         }
 
-        static void TextColour(int colourSelector)
+        static void ShowLog(string protocol)
         {
+            string[] logLines = NetworkProtocols.ReadLogFile(protocol);
 
+            if (logLines.Length == 0)
+            {
+                Console.WriteLine($"No {protocol} messages to display.");
+            }
+
+            foreach (string line in logLines)
+            {
+                Console.WriteLine(line);
+            }
+
+            Console.WriteLine("\nPress any key to continue...");
+            Console.ReadKey();
         }
 
         static async Task Main(string[] args)
@@ -88,9 +101,9 @@ namespace SysLog_Remote_Store_Application
                         $"\n==============================================" +
                         $"\nCurrent Target: {Configurations.Current.IpAddress}:{Configurations.Current.Port}" +
                         $"\n----------------------------------------------" +
-                        $"\n1. {ActiveListener(UDPActive)} UDP Listener" +
+                        $"\n1. {ActiveListener(udpActive != null)} UDP Listener" +
                         $"\n2. Display UDP Messages" +
-                        $"\n3. {ActiveListener(TCPActive)} TCP Listener" +
+                        $"\n3. {ActiveListener(tcpActive != null)} TCP Listener" +
                         $"\n4. Display TCP Messages" +
                         $"\n5. Toggle Real-Time Live Feed (UDP)" +
                         $"\n6. Toggle Real-Time Live Feed (TCP)" +
@@ -103,17 +116,16 @@ namespace SysLog_Remote_Store_Application
                     switch (userChoice)
                     {
                         case 1:
-                            UDPActive = !UDPActive;
                             await ToggleUdpListener();
                             break;
                         case 2:
-                            
+                            ShowLog("UDP");
                             break;
                         case 3:
-                            TCPActive = !TCPActive;
                             await ToggleTcpListener();
                             break;
                         case 4:
+                            ShowLog("TCP");
                             break;
                         case 5:
                             break;
