@@ -118,6 +118,18 @@ namespace SysLog_Remote_Store_Application
             {
                 while (listener.Messages.TryDequeue(out string message)) 
                 {
+                    if (Configurations.Current.ipFilter != null && !message.Contains(Configurations.Current.ipFilter))
+                    {
+                        continue; // Skip messages that don't match the IP filter
+                    }
+                    if (Configurations.Current.severityFilter >= 0)
+                    {
+                        int severity = GetSeverity(message);
+                        if (severity != Configurations.Current.severityFilter)
+                        {
+                            continue; // Skip messages that don't match the severity filter
+                        }
+                    }
                     DisplayMessageWithColor(message);
                 }
                 await Task.Delay(50);
@@ -162,7 +174,7 @@ namespace SysLog_Remote_Store_Application
                         $"\n4. Display TCP Messages" +
                         $"\n5. Toggle Real-Time Live Feed (UDP)" +
                         $"\n6. Toggle Real-Time Live Feed (TCP)" +
-                        $"\n7. Configure IP / Port / Colours" +
+                        $"\n7. Configure IP / Port / Colours / Filters" +
                         $"\n8. Exit" +
                         $"\n==============================================" +
                         $"\nInput: ");

@@ -20,6 +20,9 @@ namespace SysLog_Remote_Store_Application
         public string ipAddress = "127.0.0.1";
         public int port = 514;
 
+        public string ipFilter;
+        public int severityFilter;
+
         public string IpAddress
         {
             get { return ipAddress; }
@@ -42,6 +45,18 @@ namespace SysLog_Remote_Store_Application
         {
             get { return severityColour; }
             set { severityColour = value; }
+        }
+
+        public string IpFilter
+        {
+            get { return ipFilter; }
+            set { ipFilter = value; }
+        }
+
+        public int SeverityFilter
+        {
+            get { return severityFilter; }
+            set { severityFilter = value; }
         }
 
         public Configurations()
@@ -287,6 +302,94 @@ namespace SysLog_Remote_Store_Application
             }
         }
         
+        public static void IPfilter()
+        {
+            while (true)
+            {
+                try
+                {
+                    Console.Clear();
+                    Console.Write($"Current IP Filter: {Configurations.Current.IpFilter}" +
+                        $"\n\nSet New IP Filter (-1 to exit): ");
+                    string userInput = Console.ReadLine();
+                    if (userInput == "-1")
+                    {
+                        return;
+                    }
+                    if (IsStrictIp(userInput))
+                    {
+                        Configurations.Current.IpFilter = userInput!;
+                        Configurations.Save();
+                        Console.WriteLine("IP filter updated.");
+                    }
+                    else
+                    {
+                        Console.WriteLine("Error invalid input");
+                    }
+                }
+                catch (OverflowException ex)
+                {
+                    Console.WriteLine($"Overflow Error: {ex.Message}");
+                }
+                catch (FormatException ex)
+                {
+                    Console.WriteLine($"Format Error: {ex.Message}");
+                }
+                catch (NullReferenceException ex)
+                {
+                    Console.WriteLine($"Null Error: {ex.Message}");
+                }
+                catch (Exception ex)
+                {
+                    Console.WriteLine($"Error: {ex.Message}");
+                }
+            }
+        }
+
+        public static void SeverityLevelFilter()
+        {
+            while (true)
+            {
+                try
+                {
+                    Console.Clear();
+                    Console.Write($"Current Severity Level Filter: {Configurations.Current.SeverityFilter}" +
+                        $"\n\nSet New Severity Level Filter (-1 to exit): ");
+                    int userInput = Convert.ToInt32(Console.ReadLine());
+                    if (userInput == -1)
+                    {
+                        return;
+                    }
+                    if (userInput < 8 && userInput >= 0)
+                    {
+                        Configurations.Current.SeverityFilter = userInput;
+                        Configurations.Save();
+                        Console.WriteLine("Severity level filter updated.");
+                    }
+                    else
+                    {
+                        Console.WriteLine("Error invalid input");
+                    }
+                }
+                catch (OverflowException ex)
+                {
+                    Console.WriteLine($"Overflow Error: {ex.Message}");
+                }
+                catch (FormatException ex)
+                {
+                    Console.WriteLine($"Format Error: {ex.Message}");
+                }
+                catch (NullReferenceException ex)
+                {
+                    Console.WriteLine($"Null Error: {ex.Message}");
+                }
+                catch (Exception ex)
+                {
+                    Console.WriteLine($"Error: {ex.Message}");
+                }
+            }
+        }
+
         public static void Configure()
         {
             Configurations defaults = Configurations.Current;
@@ -318,6 +421,8 @@ namespace SysLog_Remote_Store_Application
                                 $"\n2. Port" +
                                 $"\n3. Error Console Colours" +
                                 $"\n4. Return To Main Menu" +
+                                $"\n5. Filter by IP Address" +
+                                $"\n6. Filter by Severity" +
                                 $"\n==============================================" +
                                 $"\nInput: ");
                     userChoice = Convert.ToInt16(Console.ReadLine());
@@ -338,6 +443,14 @@ namespace SysLog_Remote_Store_Application
                             break;
                         case 4:
                             return;
+                        case 5:
+                            IPfilter();
+                            Console.Clear();
+                            break;
+                        case 6:
+                            SeverityLevelFilter();
+                            Console.Clear();
+                            break;
                         default:
                             Console.WriteLine("Range Error: Invalid Input");
                             break;
