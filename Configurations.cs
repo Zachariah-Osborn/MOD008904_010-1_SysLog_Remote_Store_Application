@@ -21,7 +21,7 @@ namespace SysLog_Remote_Store_Application
         public int port = 514;
 
         public string ipFilter;
-        public int severityFilter;
+        public int severityFilter = -2;
 
         public string IpAddress
         {
@@ -310,11 +310,17 @@ namespace SysLog_Remote_Store_Application
                 {
                     Console.Clear();
                     Console.Write($"Current IP Filter: {Configurations.Current.IpFilter}" +
-                        $"\n\nSet New IP Filter (-1 to exit): ");
+                        $"\n\nSet New IP Filter (-2 to clear) (-1 to exit): ");
                     string userInput = Console.ReadLine();
                     if (userInput == "-1")
                     {
                         return;
+                    }
+                    else if (userInput == "-2")
+                    {
+                        Configurations.Current.IpFilter = null!;
+                        Configurations.Save();
+                        Console.WriteLine("IP filter updated.");
                     }
                     if (IsStrictIp(userInput))
                     {
@@ -353,8 +359,8 @@ namespace SysLog_Remote_Store_Application
                 try
                 {
                     Console.Clear();
-                    Console.Write($"Current Severity Level Filter: {Configurations.Current.SeverityFilter}" +
-                        $"\n\nSet New Severity Level Filter (-1 to exit): ");
+                    Console.Write($"Current Severity Level Filter: {EmptyFilter(Configurations.Current.SeverityFilter)}" +
+                        $"\n\nSet New Severity Level Filter (Type any negative integer to clear filter) (-1 to exit): ");
                     int userInput = Convert.ToInt32(Console.ReadLine());
                     if (userInput == -1)
                     {
@@ -365,6 +371,12 @@ namespace SysLog_Remote_Store_Application
                         Configurations.Current.SeverityFilter = userInput;
                         Configurations.Save();
                         Console.WriteLine("Severity level filter updated.");
+                    }
+                    else if (userInput < 0)
+                    {
+                        Configurations.Current.SeverityFilter = -2;
+                        Configurations.Save();
+                        Console.WriteLine("Severity level filter cleared.");
                     }
                     else
                     {
@@ -387,6 +399,18 @@ namespace SysLog_Remote_Store_Application
                 {
                     Console.WriteLine($"Error: {ex.Message}");
                 }
+            }
+        }
+
+        public static string EmptyFilter (int filter)
+        {
+            if (filter < 0)
+            {
+                return "";
+            }
+            else
+            {
+                return filter.ToString();
             }
         }
 
